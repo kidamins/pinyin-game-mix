@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตาไว เสียงไว นักผสมเสียงหน้าจอ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF3DF;
+  --paper-2:#F3E7C9;
+  --ink:#2A211C;
+  --ink-soft:#5C4F42;
+  --blue:#24568F;
+  --blue-dk:#173D68;
+  --red:#C1392B;
+  --red-dk:#8F2A1F;
+  --gold:#C9971F;
+  --gold-dk:#9C7513;
+  --jade:#3F7A5B;
+  --line: rgba(42,33,28,0.14);
+  --shadow: 0 8px 24px rgba(42,33,28,0.16);
+  --radius: 18px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(201,151,31,0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(36,86,143,0.08), transparent 55%),
+    var(--paper);
+  background-attachment:fixed;
+  font-family:'Sarabun', sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px;}
+
+/* ---------- Header / Nav ---------- */
+.top{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:14px;margin-bottom:22px;
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.seal{
+  width:52px;height:52px;border-radius:10px;flex:none;
+  background:linear-gradient(155deg,var(--red),var(--red-dk));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif SC',serif;color:#F6E7C9;font-size:24px;font-weight:900;
+  box-shadow:0 4px 10px rgba(143,42,31,0.35);
+  transform:rotate(-4deg);
+}
+.brand h1{
+  font-family:'Noto Serif SC',serif;font-weight:700;font-size:22px;margin:0;letter-spacing:.2px;
+}
+.brand p{margin:2px 0 0;font-size:13.5px;color:var(--ink-soft);}
+
+nav.tabs{
+  display:flex;gap:4px;background:#fff8ea;border:1px solid var(--line);
+  padding:5px;border-radius:14px;box-shadow:var(--shadow);
+}
+nav.tabs button{
+  font-family:'Sarabun',sans-serif;font-weight:600;font-size:14.5px;
+  border:none;background:transparent;color:var(--ink-soft);
+  padding:9px 15px;border-radius:10px;cursor:pointer;transition:.2s;
+  position:relative;
+}
+nav.tabs button .num{
+  font-family:'Noto Serif SC',serif;font-weight:700;font-size:12px;
+  opacity:.55;margin-right:6px;
+}
+nav.tabs button.active{background:var(--ink);color:var(--paper);}
+nav.tabs button.active .num{opacity:.85;}
+nav.tabs button:not(.active):hover{background:rgba(42,33,28,0.06);}
+
+/* ---------- Panels ---------- */
+.panel{display:none;animation:fadeUp .35s ease;}
+.panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.card{
+  background:#FFFCF4;border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:26px;
+}
+h2.section-title{
+  font-family:'Noto Serif SC',serif;font-size:24px;margin:0 0 4px;
+}
+p.section-sub{margin:0 0 22px;color:var(--ink-soft);font-size:14.5px;}
+
+/* ---------- Demo panel ---------- */
+.demo-stage{
+  display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;
+  padding:34px 10px 20px;
+}
+.tile{
+  min-width:96px;min-height:96px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif SC',serif;font-weight:700;font-size:44px;color:#fff;
+  box-shadow:0 6px 0 rgba(0,0,0,0.15), 0 10px 18px rgba(0,0,0,0.18);
+  transition:transform .25s;
+}
+.tile.blue{background:linear-gradient(160deg,var(--blue),var(--blue-dk));}
+.tile.red{background:linear-gradient(160deg,var(--red),var(--red-dk));}
+.tile small{display:block;font-family:'Sarabun',sans-serif;font-size:11px;font-weight:600;opacity:.85;margin-top:2px;}
+.op{font-family:'Noto Serif SC',serif;font-size:34px;color:var(--ink-soft);}
+.result-wrap{display:flex;align-items:center;gap:14px;}
+.result{
+  font-family:'Noto Serif SC',serif;font-weight:900;font-size:56px;color:var(--ink);
+  background:var(--paper-2);border:2px dashed var(--gold-dk);border-radius:16px;
+  padding:10px 30px;min-width:180px;text-align:center;
+}
+.result.pop{animation:pop .4s ease;}
+@keyframes pop{0%{transform:scale(.85);}55%{transform:scale(1.08);}100%{transform:scale(1);}}
+.speak-btn{
+  width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--gold);color:#fff;font-size:20px;box-shadow:0 4px 10px rgba(201,151,31,0.4);
+  display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.speak-btn:hover{transform:scale(1.06);}
+.speak-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.demo-controls{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap;}
+.btn{
+  font-family:'Sarabun',sans-serif;font-weight:600;font-size:14.5px;cursor:pointer;
+  border-radius:12px;padding:11px 20px;border:1px solid var(--line);background:#fff;
+  color:var(--ink);transition:.2s;
+}
+.btn:hover{background:var(--paper-2);}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.btn.primary:hover{background:#463830;}
+.btn.gold{background:var(--gold);color:#fff;border-color:var(--gold-dk);}
+.btn.gold:hover{background:var(--gold-dk);}
+.note{
+  margin-top:22px;background:rgba(36,86,143,0.06);border:1px solid rgba(36,86,143,0.2);
+  border-radius:12px;padding:14px 16px;font-size:13.5px;color:var(--ink-soft);
+}
+.note b{color:var(--blue-dk);}
+.legend{display:flex;gap:18px;justify-content:center;margin-top:6px;flex-wrap:wrap;}
+.legend span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-soft);}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block;}
+.dot.blue{background:var(--blue);}
+.dot.red{background:var(--red);}
+
+/* ---------- Tone panel ---------- */
+.tone-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+@media(max-width:820px){.tone-grid{grid-template-columns:repeat(2,1fr);}}
+.tone-card{
+  border:1px solid var(--line);border-radius:16px;padding:18px 14px;text-align:center;
+  background:linear-gradient(180deg,#fff,var(--paper-2));
+}
+.tone-card svg{width:100%;height:60px;}
+.tone-card h3{font-family:'Noto Serif SC',serif;font-size:30px;margin:6px 0 2px;}
+.tone-card .han{font-size:13px;color:var(--ink-soft);margin-bottom:8px;}
+.tone-card .hand{font-size:12.5px;color:var(--ink-soft);line-height:1.5;min-height:56px;}
+.tone-card .ex{
+  margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'Noto Serif SC',serif;font-size:20px;font-weight:700;
+}
+.mini-speak{
+  width:30px;height:30px;border-radius:50%;border:none;background:var(--blue);color:#fff;
+  cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;
+}
+.mini-speak:disabled{opacity:.3;cursor:not-allowed;}
+
+/* ---------- Rules panel ---------- */
+.rules-list{list-style:none;margin:0;padding:0;counter-reset:step;}
+.rules-list li{
+  counter-increment:step;position:relative;padding:14px 16px 14px 54px;margin-bottom:10px;
+  background:#fff;border:1px solid var(--line);border-radius:14px;font-size:14.5px;line-height:1.6;
+}
+.rules-list li::before{
+  content:counter(step);position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;
+  font-family:'Noto Serif SC',serif;font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+}
+.rules-list li b{color:var(--blue-dk);}
+.rule-foot{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;}
+.pill{
+  background:var(--paper-2);border:1px solid var(--line);border-radius:999px;
+  padding:8px 16px;font-size:13.5px;font-weight:600;color:var(--ink-soft);
+}
+
+/* ---------- Game panel ---------- */
+.game-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;}
+@media(max-width:920px){.game-grid{grid-template-columns:1fr;}}
+.game-left, .game-right{display:flex;flex-direction:column;gap:16px;}
+.table-box h4{
+  font-family:'Noto Serif SC',serif;font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px;
+}
+.chips{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{
+  font-family:'Noto Serif SC',serif;font-weight:700;font-size:15px;
+  color:#fff;border-radius:9px;padding:6px 12px;min-width:34px;text-align:center;
+  opacity:.92;transition:.15s;
+}
+.chip.blue{background:var(--blue);}
+.chip.red{background:var(--red);}
+.chip.dim{opacity:.35;}
+.chip.hi{outline:3px solid var(--gold);opacity:1;transform:translateY(-2px);}
+
+.flash-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0 4px;}
+.flashcard{
+  width:100%;max-width:340px;aspect-ratio:16/10;border-radius:20px;
+  background:linear-gradient(160deg,#fff,var(--paper-2));
+  border:2px solid var(--line);box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  position:relative;overflow:hidden;
+}
+.flashcard .qmark{font-family:'Noto Serif SC',serif;font-size:70px;color:var(--line);}
+.flashcard .combo{display:flex;align-items:center;gap:10px;font-family:'Noto Serif SC',serif;font-weight:900;font-size:15px;}
+.flashcard .combo .part{font-size:38px;padding:6px 16px;border-radius:12px;color:#fff;}
+.flashcard .combo .plus{font-size:26px;color:var(--ink-soft);}
+.flashcard .syll{
+  margin-top:10px;font-family:'Noto Serif SC',serif;font-weight:900;font-size:22px;color:var(--ink-soft);
+  letter-spacing:1px;
+}
+.flashcard .stamp-mark{
+  position:absolute;right:14px;bottom:12px;width:44px;height:44px;border-radius:9px;
+  background:var(--red);color:#F6E7C9;font-family:'Noto Serif SC',serif;font-weight:900;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  transform:scale(0) rotate(-18deg);opacity:0;
+}
+.flashcard.revealed .stamp-mark{animation:stamp .5s cubic-bezier(.2,1.4,.4,1) forwards;}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-18deg);opacity:0;}60%{opacity:1;}100%{transform:scale(1) rotate(-10deg);opacity:1;}}
+.flash-btns{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;}
+.hint-row{font-size:12.5px;color:var(--ink-soft);text-align:center;min-height:16px;}
+
+.score-box h4{font-family:'Noto Serif SC',serif;font-size:15px;margin:0 0 10px;}
+.group-row{
+  display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:8px 10px;margin-bottom:8px;
+}
+.group-row input.gname{
+  border:none;background:transparent;font-family:'Sarabun',sans-serif;font-weight:600;
+  font-size:14px;flex:1;min-width:0;color:var(--ink);
+}
+.group-row input.gname:focus{outline:none;border-bottom:1px solid var(--gold-dk);}
+.score-num{
+  font-family:'Noto Serif SC',serif;font-weight:900;font-size:18px;min-width:26px;text-align:center;
+  color:var(--red-dk);
+}
+.stepper{display:flex;gap:5px;}
+.stepper button{
+  width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--paper);
+  cursor:pointer;font-size:14px;font-weight:700;color:var(--ink-soft);
+}
+.stepper button:hover{background:var(--paper-2);}
+.score-foot{display:flex;gap:8px;margin-top:4px;}
+.score-foot .btn{flex:1;padding:9px 10px;font-size:13px;text-align:center;}
+
+footer{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:34px;opacity:.75;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <div class="seal">音</div>
+      <div>
+        <h1>ตาไว เสียงไว นักผสมเสียงหน้าจอ</h1>
+        <p>กิจกรรมประสมเสียงพยัญชนะ-สระภาษาจีน (Pinyin) · ขั้นจัดการเรียนรู้และปฏิบัติ</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-panel="demo" class="active"><span class="num">01</span>สาธิตการประสมเสียง</button>
+      <button data-panel="tone"><span class="num">02</span>ระดับเสียงวรรณยุกต์</button>
+      <button data-panel="rule"><span class="num">03</span>กติกากิจกรรม</button>
+      <button data-panel="game"><span class="num">04</span>เข้าเกม</button>
+    </nav>
+  </div>
+
+  <!-- PANEL 1: DEMO -->
+  <section class="panel active" id="panel-demo">
+    <div class="card">
+      <h2 class="section-title">สาธิตการประสมเสียง</h2>
+      <p class="section-sub">พยัญชนะ (สีน้ำเงิน) + สระ (สีแดง) → คำประสมพร้อมเสียงอ่าน — กดปุ่ม "ตัวอย่างถัดไป" เพื่อสาธิตคำใหม่</p>
+
+      <div class="demo-stage">
+        <div class="tile blue" id="demoInitial">p</div>
+        <div class="op">+</div>
+        <div class="tile red" id="demoFinal">ao</div>
+        <div class="op">=</div>
+        <div class="result-wrap">
+          <div class="result" id="demoResult">pao</div>
+          <button class="speak-btn" id="demoSpeak" title="ฟังเสียงอ่าน">🔊</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot blue"></i> พยัญชนะ (initial)</span>
+        <span><i class="dot red"></i> สระ (final)</span>
+      </div>
+
+      <div class="demo-controls">
+        <button class="btn primary" id="demoNext">▶ ตัวอย่างถัดไป</button>
+        <button class="btn" id="demoSpeakAgain">🔊 ฟังซ้ำอีกครั้ง</button>
+      </div>
+
+      <div class="note"><b>หมายเหตุ:</b> ปุ่มลำโพงใช้ระบบสังเคราะห์เสียงของเบราว์เซอร์ (Web Speech API) — หากอุปกรณ์หรือเบราว์เซอร์ไม่รองรับเสียงภาษาจีน ครูสามารถออกเสียงสาธิตเองได้ตามปกติ</div>
+    </div>
+  </section>
+
+  <!-- PANEL 2: TONE -->
+  <section class="panel" id="panel-tone">
+    <div class="card">
+      <h2 class="section-title">ระดับเสียงวรรณยุกต์ (声调)</h2>
+      <p class="section-sub">ครูใช้มือแสดงระดับเสียงประกอบตัวอย่าง — ให้นักเรียนสังเกตทิศทางมือของครูควบคู่กับเส้นเสียงด้านล่าง</p>
+
+      <div class="tone-grid" id="toneGrid"></div>
+    </div>
+  </section>
+
+  <!-- PANEL 3: RULES -->
+  <section class="panel" id="panel-rule">
+    <div class="card">
+      <h2 class="section-title">กติกากิจกรรม "ตาไว เสียงไว นักผสมเสียงหน้าจอ"</h2>
+      <p class="section-sub">ทบทวนขั้นตอนกับนักเรียนก่อนเริ่มเล่นจริงบนแท็บ "เข้าเกม"</p>
+
+      <ol class="rules-list">
+        <li>แบ่งนักเรียนเป็นกลุ่มละ <b>4–5 คน</b> ครูแจกกระดาษ A4 กลุ่มละ 5 แผ่น</li>
+        <li>ครูเปิดตารางพยัญชนะและสระทั้งหมดขึ้นจอทีวี ให้ทุกกลุ่มใช้เป็นข้อมูลอ้างอิง</li>
+        <li>สมาชิกในกลุ่มช่วยกันฟัง แล้ว<b>ระบุพยัญชนะและสระ</b>ที่ครูออกเสียงให้ถูกต้อง</li>
+        <li>ตัวแทนกลุ่มรีบเขียนคำประสม (เช่น <b>Pao</b>) ลงกระดาษ แล้วชูขึ้นเหนือศีรษะให้เร็วที่สุด</li>
+        <li>กลุ่มที่ชูกระดานไวและถูกต้อง ได้สิทธิ์เป็นกลุ่มแรกอ่านออกเสียงคำนั้นดัง ๆ เพื่อรับคะแนนสะสม</li>
+        <li>ครูกดปุ่ม <b>"เฉลย"</b> บนแท็บเกม เพื่อเปิดคำตอบที่ถูกต้องบนจอใหญ่</li>
+        <li>นักเรียนทั้งห้องอ่านออกเสียงคำเฉลยพร้อมกันอีกครั้ง เพื่อย้ำความเข้าใจและแก้ไขข้อผิดพลาดทันที</li>
+      </ol>
+
+      <div class="rule-foot">
+        <span class="pill">⏱ เวลากิจกรรม 20 นาที</span>
+        <span class="pill">👥 กลุ่มละ 4–5 คน</span>
+        <span class="pill">📝 กระดาษ A4 กลุ่มละ 5 แผ่น</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: GAME -->
+  <section class="panel" id="panel-game">
+    <div class="card">
+      <h2 class="section-title">เข้าเกม</h2>
+      <p class="section-sub">สุ่มโจทย์ → ครูออกเสียงให้นักเรียนฟัง → กลุ่มเขียนคำตอบชูขึ้น → กด "เฉลย" เพื่อเปิดคำตอบ</p>
+
+      <div class="game-grid">
+        <div class="game-left">
+          <div class="table-box">
+            <h4><i class="dot blue" style="border-radius:4px"></i> ตารางพยัญชนะ (initial)</h4>
+            <div class="chips" id="initialChips"></div>
+          </div>
+          <div class="table-box">
+            <h4><i class="dot red" style="border-radius:4px"></i> ตารางสระ (final)</h4>
+            <div class="chips" id="finalChips"></div>
+          </div>
+
+          <div class="flash-wrap">
+            <div class="flashcard" id="flashcard">
+              <div class="qmark" id="flashQmark">？</div>
+              <div class="combo" id="flashCombo" style="display:none;">
+                <div class="part blue" id="flashInitial"></div>
+                <div class="plus">+</div>
+                <div class="part red" id="flashFinal"></div>
+              </div>
+              <div class="syll" id="flashSyll" style="display:none;"></div>
+              <div class="stamp-mark">已答</div>
+            </div>
+            <div class="hint-row" id="hintRow">กดสุ่มโจทย์เพื่อเริ่มรอบใหม่</div>
+            <div class="flash-btns">
+              <button class="btn primary" id="btnRandom">🎲 สุ่มโจทย์</button>
+              <button class="btn" id="btnPeek">👁 ครูดูคำตอบ</button>
+              <button class="btn gold" id="btnReveal" disabled>🖋 เฉลย</button>
+              <button class="speak-btn" id="btnSpeakGame" disabled title="ฟังเสียงอ่านคำเฉลย">🔊</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-right">
+          <div class="score-box">
+            <h4>🏆 คะแนนสะสมแต่ละกลุ่ม</h4>
+            <div id="groupList"></div>
+            <div class="score-foot">
+              <button class="btn" id="btnAddGroup">＋ เพิ่มกลุ่ม</button>
+              <button class="btn" id="btnResetScore">↺ รีเซ็ตคะแนน</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>ตาไว เสียงไว นักผสมเสียงหน้าจอ · เครื่องมือประกอบการสอนภาษาจีน</footer>
+</div>
+
+<script>
+/* ---------------- Tabs ---------------- */
+const tabs = document.querySelectorAll('#tabs button');
+tabs.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    tabs.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+btn.dataset.panel).classList.add('active');
+  });
+});
+
+/* ---------------- Speech helper ---------------- */
+const canSpeak = 'speechSynthesis' in window;
+function speak(text){
+  if(!canSpeak) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 0.8;
+    window.speechSynthesis.speak(u);
+  }catch(e){/* silently ignore */}
+}
+if(!canSpeak){
+  document.querySelectorAll('.speak-btn, .mini-speak').forEach(b=>b.disabled = true);
+}
+
+/* ---------------- Demo panel ---------------- */
+const demoBank = [
+  {i:'p', f:'ao'}, {i:'b', f:'a'}, {i:'m', f:'ei'}, {i:'h', f:'ao'},
+  {i:'l', f:'e'}, {i:'j', f:'i'}, {i:'x', f:'ue'}, {i:'g', f:'ou'}
+];
+let demoIdx = 0;
+function renderDemo(){
+  const item = demoBank[demoIdx % demoBank.length];
+  document.getElementById('demoInitial').textContent = item.i;
+  document.getElementById('demoFinal').textContent = item.f;
+  const res = document.getElementById('demoResult');
+  res.textContent = item.i + item.f;
+  res.classList.remove('pop'); void res.offsetWidth; res.classList.add('pop');
+  speak(item.i + item.f);
+}
+document.getElementById('demoNext').addEventListener('click', ()=>{ demoIdx++; renderDemo(); });
+document.getElementById('demoSpeak').addEventListener('click', ()=>{
+  const item = demoBank[demoIdx % demoBank.length];
+  speak(item.i + item.f);
+});
+document.getElementById('demoSpeakAgain').addEventListener('click', ()=>{
+  const item = demoBank[demoIdx % demoBank.length];
+  speak(item.i + item.f);
+});
+renderDemo();
+
+/* ---------------- Tone panel ---------------- */
+const tones = [
+  {mark:'ˉ', name:'เสียงที่ 1', han:'阴平 · ระดับสูงคงที่', hand:'มือเหยียดตรงระดับหน้าผาก แล้วลากขนานพื้นไปด้านข้างช้า ๆ', ex:'mā', path:'M5,20 L95,20'},
+  {mark:'ˊ', name:'เสียงที่ 2', han:'阳平 · เสียงสูงขึ้น', hand:'มือเริ่มระดับอก แล้วยกขึ้นเฉียงไปด้านบนอย่างรวดเร็ว เหมือนถามคำถาม', ex:'má', path:'M5,45 L95,5'},
+  {mark:'ˇ', name:'เสียงที่ 3', han:'上声 · เสียงลง-ขึ้น', hand:'มือเริ่มกลางระดับ กดลงต่ำ แล้วยกกลับขึ้นเล็กน้อย คล้ายรูปตัว U', ex:'mǎ', path:'M5,15 C35,45 65,45 95,20'},
+  {mark:'ˋ', name:'เสียงที่ 4', han:'去声 · เสียงตกลงแรง', hand:'มือเริ่มสูงเหนือศีรษะ แล้วสับลงเร็วและหนักแน่นเหมือนฟันดาบ', ex:'mà', path:'M5,5 L95,45'}
+];
+const toneGrid = document.getElementById('toneGrid');
+tones.forEach(t=>{
+  const el = document.createElement('div');
+  el.className = 'tone-card';
+  el.innerHTML = `
+    <svg viewBox="0 0 100 50"><path d="${t.path}" fill="none" stroke="#24568F" stroke-width="4" stroke-linecap="round"/></svg>
+    <h3>${t.mark}</h3>
+    <div class="han">${t.name} · ${t.han}</div>
+    <div class="hand">🖐 ${t.hand}</div>
+    <div class="ex"><span>${t.ex}</span><button class="mini-speak" data-w="${t.ex}">🔊</button></div>
+  `;
+  toneGrid.appendChild(el);
+});
+toneGrid.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.mini-speak');
+  if(btn) speak(btn.dataset.w);
+});
+
+/* ---------------- Game panel ---------------- */
+const syllableBank = [
+  {i:'b',f:'a'},{i:'b',f:'ao'},{i:'b',f:'i'},
+  {i:'p',f:'a'},{i:'p',f:'ao'},
+  {i:'m',f:'a'},{i:'m',f:'ei'},{i:'m',f:'i'},
+  {i:'f',f:'an'},{i:'f',f:'o'},
+  {i:'d',f:'a'},{i:'d',f:'ou'},
+  {i:'t',f:'a'},{i:'t',f:'ai'},
+  {i:'n',f:'a'},{i:'n',f:'i'},
+  {i:'l',f:'e'},{i:'l',f:'ao'},
+  {i:'g',f:'e'},{i:'g',f:'ou'},
+  {i:'k',f:'e'},{i:'k',f:'u'},
+  {i:'h',f:'ao'},{i:'h',f:'e'},
+  {i:'j',f:'i'},{i:'j',f:'u'},
+  {i:'q',f:'i'},
+  {i:'x',f:'i'},{i:'x',f:'ue'}
+];
+const uniq = arr => [...new Set(arr)];
+const initials = uniq(syllableBank.map(s=>s.i));
+const finals = uniq(syllableBank.map(s=>s.f));
+
+const initialChipsEl = document.getElementById('initialChips');
+const finalChipsEl = document.getElementById('finalChips');
+initials.forEach(x=>{
+  const c = document.createElement('span'); c.className='chip blue'; c.textContent=x; c.dataset.val=x;
+  initialChipsEl.appendChild(c);
+});
+finals.forEach(x=>{
+  const c = document.createElement('span'); c.className='chip red'; c.textContent=x; c.dataset.val=x;
+  finalChipsEl.appendChild(c);
+});
+
+let currentItem = null;
+let revealed = false;
+
+function clearChipHighlight(){
+  document.querySelectorAll('#initialChips .chip, #finalChips .chip').forEach(c=>c.classList.remove('hi'));
+}
+function highlightChips(){
+  document.querySelectorAll('#initialChips .chip').forEach(c=>{ if(c.dataset.val===currentItem.i) c.classList.add('hi'); });
+  document.querySelectorAll('#finalChips .chip').forEach(c=>{ if(c.dataset.val===currentItem.f) c.classList.add('hi'); });
+}
+
+const flashcard = document.getElementById('flashcard');
+const flashQmark = document.getElementById('flashQmark');
+const flashCombo = document.getElementById('flashCombo');
+const flashInitial = document.getElementById('flashInitial');
+const flashFinal = document.getElementById('flashFinal');
+const flashSyll = document.getElementById('flashSyll');
+const hintRow = document.getElementById('hintRow');
+const btnReveal = document.getElementById('btnReveal');
+const btnPeek = document.getElementById('btnPeek');
+const btnSpeakGame = document.getElementById('btnSpeakGame');
+
+function newRound(){
+  currentItem = syllableBank[Math.floor(Math.random()*syllableBank.length)];
+  revealed = false;
+  clearChipHighlight();
+  flashcard.classList.remove('revealed');
+  flashQmark.style.display = 'block';
+  flashCombo.style.display = 'none';
+  flashSyll.style.display = 'none';
+  btnReveal.disabled = false;
+  btnSpeakGame.disabled = true;
+  hintRow.textContent = 'โจทย์พร้อมแล้ว — ครูออกเสียงให้นักเรียนฟัง แล้วรอกลุ่มชูคำตอบ';
+}
+function doReveal(){
+  if(!currentItem) return;
+  flashInitial.textContent = currentItem.i;
+  flashFinal.textContent = currentItem.f;
+  flashSyll.textContent = currentItem.i + currentItem.f;
+  flashQmark.style.display = 'none';
+  flashCombo.style.display = 'flex';
+  flashSyll.style.display = 'block';
+  flashcard.classList.add('revealed');
+  highlightChips();
+  revealed = true;
+  btnReveal.disabled = true;
+  btnSpeakGame.disabled = false;
+  hintRow.textContent = 'ให้นักเรียนทั้งห้องอ่านออกเสียงคำเฉลยพร้อมกัน';
+  speak(currentItem.i + currentItem.f);
+}
+document.getElementById('btnRandom').addEventListener('click', newRound);
+document.getElementById('btnReveal').addEventListener('click', doReveal);
+document.getElementById('btnSpeakGame').addEventListener('click', ()=>{
+  if(currentItem) speak(currentItem.i + currentItem.f);
+});
+btnPeek.addEventListener('mousedown', ()=>{
+  if(!currentItem || revealed) return;
+  hintRow.textContent = 'เฉพาะครู: ' + currentItem.i + ' + ' + currentItem.f;
+});
+btnPeek.addEventListener('mouseup', ()=>{
+  if(!currentItem || revealed) return;
+  hintRow.textContent = 'โจทย์พร้อมแล้ว — ครูออกเสียงให้นักเรียนฟัง แล้วรอกลุ่มชูคำตอบ';
+});
+btnPeek.addEventListener('touchstart', ()=>{
+  if(!currentItem || revealed) return;
+  hintRow.textContent = 'เฉพาะครู: ' + currentItem.i + ' + ' + currentItem.f;
+});
+btnPeek.addEventListener('touchend', ()=>{
+  if(!currentItem || revealed) return;
+  hintRow.textContent = 'โจทย์พร้อมแล้ว — ครูออกเสียงให้นักเรียนฟัง แล้วรอกลุ่มชูคำตอบ';
+});
+
+/* ---------------- Score board ---------------- */
+const groupList = document.getElementById('groupList');
+let groups = [
+  {name:'กลุ่ม 1', score:0},
+  {name:'กลุ่ม 2', score:0},
+  {name:'กลุ่ม 3', score:0},
+  {name:'กลุ่ม 4', score:0},
+  {name:'กลุ่ม 5', score:0}
+];
+function renderGroups(){
+  groupList.innerHTML = '';
+  groups.forEach((g, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'group-row';
+    row.innerHTML = `
+      <input class="gname" value="${g.name}" data-idx="${idx}">
+      <div class="stepper">
+        <button data-idx="${idx}" data-d="-1">−</button>
+      </div>
+      <div class="score-num">${g.score}</div>
+      <div class="stepper">
+        <button data-idx="${idx}" data-d="1">＋</button>
+      </div>
+    `;
+    groupList.appendChild(row);
+  });
+}
+renderGroups();
+groupList.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button[data-d]');
+  if(!btn) return;
+  const idx = +btn.dataset.idx;
+  groups[idx].score = Math.max(0, groups[idx].score + (+btn.dataset.d));
+  renderGroups();
+});
+groupList.addEventListener('change', (e)=>{
+  const inp = e.target.closest('input.gname');
+  if(!inp) return;
+  groups[+inp.dataset.idx].name = inp.value || ('กลุ่ม ' + (+inp.dataset.idx+1));
+});
+document.getElementById('btnAddGroup').addEventListener('click', ()=>{
+  groups.push({name:'กลุ่ม '+(groups.length+1), score:0});
+  renderGroups();
+});
+document.getElementById('btnResetScore').addEventListener('click', ()=>{
+  if(confirm('รีเซ็ตคะแนนทุกกลุ่มเป็น 0 ใช่หรือไม่?')){
+    groups.forEach(g=>g.score=0);
+    renderGroups();
+  }
+});
+</script>
+</body>
+</html>
